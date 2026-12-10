@@ -1,0 +1,603 @@
+{
+  "brand": {
+    "name": "BOUTIQMANAGER",
+    "tagline": "Create, sell and manage your digital products from one place."
+  },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Changes saved",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "continue": "Continue",
+    "confirm": "Confirm",
+    "close": "Close",
+    "optional": "optional",
+    "language": "Language",
+    "currency": "Currency",
+    "email": "Email address",
+    "password": "Password",
+    "fullName": "Full name",
+    "unavailable": "Unavailable",
+    "retry": "Try again",
+    "upgrade": "Upgrade your plan",
+    "viewPlans": "View plans",
+    "perMonth": "/ month",
+    "yes": "Yes",
+    "no": "No",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "login": "Log in",
+    "signup": "Create account",
+    "openApp": "Open the app",
+    "menu": "Menu"
+  },
+  "footer": {
+    "product": "Product",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "cookies": "Cookies",
+    "rights": "All rights reserved."
+  },
+  "app": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "stores": "My stores",
+      "products": "Products",
+      "files": "Files",
+      "orders": "Orders",
+      "customers": "Customers",
+      "ebooks": "Ebook Creator",
+      "automations": "Automations",
+      "ai": "AI assistant",
+      "team": "Team",
+      "subscription": "Subscription",
+      "settings": "Settings",
+      "admin": "Administration",
+      "signOut": "Sign out",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "reviews": "Reviews",
+      "discounts": "Discount codes"
+    },
+    "topbar": {
+      "searchPlaceholder": "Search products, orders, customers, files…",
+      "search": "Search",
+      "notifications": "Notifications",
+      "noNotifications": "No notifications yet.",
+      "markAllRead": "Mark all as read",
+      "account": "My account",
+      "plan": "{plan} plan"
+    },
+    "suspended": {
+      "title": "Account suspended",
+      "body": "Your account is suspended. You keep access to your data so you can view and export it, but you can no longer create or edit anything. Contact support for more information."
+    }
+  },
+  "plans": {
+    "starter": {
+      "name": "Starter",
+      "tagline": "Start for free"
+    },
+    "pro": {
+      "name": "Pro",
+      "tagline": "Grow your business"
+    },
+    "business": {
+      "name": "Business",
+      "tagline": "For teams and large catalogs"
+    }
+  },
+  "limits": {
+    "stores": "{count, plural, one {# connected store} other {# connected stores}}",
+    "products": "{count, plural, one {# product maximum} other {# products maximum}}",
+    "ordersViewed": "{count} orders viewable per month",
+    "ordersUnlimited": "Unlimited orders viewable",
+    "pdfExports": "{count, plural, one {# PDF export per month} other {# PDF exports per month}}",
+    "teamMembers": "{count, plural, one {# team member} other {# team members}}",
+    "storage": "{size} of storage",
+    "aiCredits": "{count} AI credits per month",
+    "noAiCredits": "No AI credits included"
+  },
+  "features": {
+    "sync": "Product synchronization",
+    "advanced_orders": "Advanced order management",
+    "advanced_stats": "Advanced statistics",
+    "ebook_pro": "Ebook Creator Pro",
+    "premium_covers": "Premium cover templates",
+    "automations": "Automations",
+    "automations_advanced": "Advanced automations",
+    "ai": "AI features (based on credits)",
+    "team": "Team management, roles and permissions",
+    "advanced_reports": "Advanced reports",
+    "starter_basic_customers": "Basic customer management",
+    "starter_basic_dashboard": "Basic dashboard",
+    "starter_manual_ebooks": "Manual ebook creator",
+    "starter_free_covers": "Free cover templates",
+    "pro_better_customers": "Improved customer management",
+    "business_priority_support": "Priority support once that service is available"
+  },
+  "marketing": {
+    "home": {
+      "badge": "For digital product sellers",
+      "title": "Your digital business, finally under control.",
+      "subtitle": "Create your ebooks, manage your products, connect Chariow and Shopify, and track your sales and customers: everything happens in one dashboard, in French or English.",
+      "ctaPrimary": "Start for free",
+      "ctaSecondary": "See pricing",
+      "noCard": "No credit card required for the Starter plan.",
+      "valueTitle": "Everything you need to sell online",
+      "valueSubtitle": "Real tools, built for African entrepreneurs and international users alike.",
+      "value": {
+        "stores": {
+          "title": "Connected stores",
+          "body": "Connect Chariow and Shopify and find products, orders and customers in one place."
+        },
+        "products": {
+          "title": "Product manager",
+          "body": "Create, duplicate, archive and publish your digital products without juggling platforms."
+        },
+        "ebooks": {
+          "title": "Ebook Creator Pro",
+          "body": "From cover to PDF export: write, lay out and download a real, professional PDF."
+        },
+        "analytics": {
+          "title": "Real statistics",
+          "body": "Indicators computed from your data, never fake numbers to look good."
+        },
+        "files": {
+          "title": "File library",
+          "body": "Private storage organized in folders, with temporary and secure download links."
+        },
+        "automation": {
+          "title": "Automations",
+          "body": "Sale notifications, sync alerts, renewal reminders: turn on only what you need."
+        }
+      },
+      "howTitle": "How it works",
+      "how": {
+        "one": {
+          "title": "Create your account",
+          "body": "Free, no credit card. Your workspace is ready right away."
+        },
+        "two": {
+          "title": "Connect your stores",
+          "body": "Add Chariow with your API key or Shopify through the official secure connection."
+        },
+        "three": {
+          "title": "Manage and sell",
+          "body": "Run products, orders, customers and ebooks from a single dashboard."
+        }
+      },
+      "finalTitle": "Ready to take back control of your business?",
+      "finalBody": "Start with the free Starter plan and move to Pro or Business when you need to."
+    },
+    "features": {
+      "title": "BOUTIQMANAGER features",
+      "subtitle": "Every module is a real working tool, with its limits clearly stated.",
+      "items": {
+        "dashboard": {
+          "title": "Dashboard",
+          "body": "Revenue, sales, orders, customers and best-selling products, with period filters. Indicators come from your real data; an empty state shows until something is connected."
+        },
+        "stores": {
+          "title": "Store connections",
+          "body": "Chariow through an API key (reading products, sales, customers, discounts), Shopify through the official OAuth flow. Credentials are encrypted on the server."
+        },
+        "products": {
+          "title": "Product management",
+          "body": "Ten digital product types, duplication, archiving, preview, sync history and conflict detection with no silent overwriting."
+        },
+        "files": {
+          "title": "File library",
+          "body": "PDF, DOCX, XLSX, PPTX, images, MP4, ZIP… Folders, search, filters, plan-based quotas and private files by default."
+        },
+        "orders": {
+          "title": "Orders and customers",
+          "body": "All your stores together, filters, details, CSV export and simple segmentation. Data a platform does not provide is shown as unavailable."
+        },
+        "ebooks": {
+          "title": "Ebook Creator Pro",
+          "body": "Cover, chapters, text editor, images, table of contents, preview and real PDF export, with autosave."
+        },
+        "ai": {
+          "title": "Modular AI assistant",
+          "body": "Ideas, outlines, drafting, proofreading and descriptions, with a credit system. The app works fully without AI."
+        },
+        "automations": {
+          "title": "Automations",
+          "body": "Switchable rules with history and errors. Nothing is shown as sent until an email channel is configured."
+        },
+        "delivery": {
+          "title": "Secure delivery",
+          "body": "Temporary links with expiry, download limits and a log. A deterrent, not an unbreakable guarantee."
+        },
+        "team": {
+          "title": "Team (Business)",
+          "body": "Invitations, owner, admin, editor and collaborator roles, access revocation and strict isolation between workspaces."
+        }
+      }
+    },
+    "pricing": {
+      "title": "Simple pricing, no hidden fees",
+      "subtitle": "Start for free. Move to a paid plan when your business needs it.",
+      "recommended": "Recommended",
+      "free": "Free",
+      "startFree": "Start for free",
+      "choosePro": "Upgrade to Pro",
+      "chooseBusiness": "Upgrade to Business",
+      "currentPlan": "Your current plan",
+      "billedInEur": "Billed in euros. Monthly price.",
+      "indicativeLocal": "about {amount}",
+      "indicativeNote": "Local-currency conversions are indicative and do not change the amount billed in euros.",
+      "staleRates": "Exchange rate not refreshed (last known rate).",
+      "ratesUnavailable": "Conversion unavailable right now: the reference price is in euros.",
+      "selectCurrency": "Display currency",
+      "automaticCurrency": "Automatic ({currency})",
+      "monthlyOnly": "Monthly subscription. No annual plan is offered for now.",
+      "limitsTitle": "Limits",
+      "featuresTitle": "Features",
+      "noAiUnlimited": "AI credits are limited: no unlimited generation is included.",
+      "faqTitle": "Frequently asked questions",
+      "faq": {
+        "payment": {
+          "q": "How does payment work?",
+          "a": "Subscriptions are paid on Chariow. Your plan is activated once Chariow confirms the payment, not simply because you come back to the site."
+        },
+        "cancel": {
+          "q": "What happens if I cancel?",
+          "a": "You keep your plan's benefits until the end of the period you already paid for. No data is deleted."
+        },
+        "downgrade": {
+          "q": "What happens to my data if I go back to Starter?",
+          "a": "Your products, ebooks, files, orders and customers are kept and remain viewable and exportable. You just can't create new items beyond the Starter limits."
+        },
+        "failed": {
+          "q": "What if a payment fails?",
+          "a": "You are notified, you can try again, and you have a 7-day grace period before returning to the Starter plan."
+        }
+      }
+    },
+    "contact": {
+      "title": "Contact and support",
+      "subtitle": "A question, a problem, a request? Write to us and we will reply as soon as we can.",
+      "name": "Your name",
+      "email": "Your email address",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending…",
+      "sent": "Message received. We will reply by email.",
+      "error": "Your message could not be sent. Please try again shortly.",
+      "responseTime": "We do not guarantee a specific response time."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "subtitle": "Good to see you again.",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "createAccount": "Create an account"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "Free, no credit card.",
+      "submit": "Create my account",
+      "submitting": "Creating…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Log in",
+      "passwordHint": "At least 8 characters.",
+      "acceptTerms": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
+      "checkEmailTitle": "Check your inbox",
+      "checkEmailBody": "We sent a confirmation link to {email}. Click it to activate your account."
+    },
+    "forgot": {
+      "title": "Forgot your password",
+      "subtitle": "Enter your email address and we will send you a reset link.",
+      "submit": "Send link",
+      "sent": "If an account exists for this address, a reset email has just been sent.",
+      "backToLogin": "Back to log in"
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Choose a new password for your account.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Update password",
+      "done": "Password updated. You can continue.",
+      "invalidLink": "This link is invalid or has expired. Request a new one."
+    },
+    "errors": {
+      "invalid_credentials": "Incorrect email address or password.",
+      "email_not_confirmed": "Your email address is not confirmed yet. Check your inbox.",
+      "user_already_exists": "An account already exists with this email address.",
+      "weak_password": "This password is too weak. Use at least 8 characters.",
+      "passwords_mismatch": "The passwords do not match.",
+      "terms_required": "You must accept the terms to create an account.",
+      "rate_limited": "Too many attempts. Wait a few minutes before trying again.",
+      "generic": "Something went wrong. Please try again shortly."
+    }
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "minLength": "At least {count} characters.",
+    "maxLength": "At most {count} characters."
+  },
+  "legal": {
+    "reviewBanner": "Template text: have a lawyer review and complete it with the publisher's details before any commercial launch.",
+    "lastUpdated": "Last updated: {date}",
+    "privacy": {
+      "title": "Privacy policy",
+      "sections": {
+        "controller": {
+          "title": "Data controller",
+          "body": "BOUTIQMANAGER is published by [Publisher name or company], [address], reachable through the Contact page. This person or entity is responsible for processing your personal data."
+        },
+        "data": {
+          "title": "Data collected",
+          "body": "Account data (name, email address, language, display currency), usage data needed to run the service (activity logs, quotas), data imported from your connected stores (products, orders, customers) and files you upload."
+        },
+        "purpose": {
+          "title": "Purposes and legal bases",
+          "body": "Providing the service and managing your subscription (performance of the contract), ensuring security and preventing abuse (legitimate interest), meeting our legal obligations, and informing you about your account."
+        },
+        "processors": {
+          "title": "Processors and transfers",
+          "body": "We use hosting and database providers (Supabase, Vercel), a payment provider (Chariow) and, if you enable those features, AI or email providers. Some data may be processed outside your country; we rely on the contractual safeguards these providers offer."
+        },
+        "customers": {
+          "title": "Your customers' data",
+          "body": "For your own customers' data imported from Chariow or Shopify, you remain the controller and BOUTIQMANAGER acts as a processor. It is never visible to any other user."
+        },
+        "retention": {
+          "title": "Retention",
+          "body": "Your data is kept while your account is active. When you delete your account it is erased, except where the law requires us to keep it (for example, payment history)."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "You can access, correct and export your data, object to certain processing and ask for deletion from the Settings page or through the Contact page."
+        },
+        "security": {
+          "title": "Security",
+          "body": "Per-workspace data isolation, encryption of store credentials and API keys, private files, logging. No protection is absolute: we encourage you to use a unique, strong password."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "sections": {
+        "service": {
+          "title": "The service",
+          "body": "BOUTIQMANAGER is a tool for managing and creating digital products. It relies on third-party services (Chariow, Shopify, hosting providers) whose availability the publisher does not guarantee."
+        },
+        "account": {
+          "title": "Account",
+          "body": "You are responsible for keeping your credentials confidential and for activity carried out from your account. The information you provide must be accurate."
+        },
+        "plans": {
+          "title": "Plans and payment",
+          "body": "The Starter plan is free. Pro and Business are monthly subscriptions billed in euros and paid on Chariow. Local-currency conversions shown on the site are indicative. Your subscription is activated once Chariow confirms the payment."
+        },
+        "cancellation": {
+          "title": "Cancellation and downgrade",
+          "body": "You can cancel at any time: benefits remain until the end of the paid period. If you return to the Starter plan, your data is kept; only the creation of new items beyond the plan limits is restricted."
+        },
+        "acceptable": {
+          "title": "Acceptable use",
+          "body": "You agree not to use the service for unlawful content, not to undermine the platform's security and not to abuse the AI features. An account may be suspended in case of abuse."
+        },
+        "content": {
+          "title": "Your content",
+          "body": "You keep all rights to your content. You only grant us the right to host and process it in order to provide the service. Content is never translated or altered automatically."
+        },
+        "ai": {
+          "title": "AI features",
+          "body": "AI-generated content may contain mistakes: you must review it. AI credits are limited and no unlimited generation is promised."
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "The service is provided \"as is\". To the extent permitted by law, the publisher's liability is limited to the amounts actually paid during the previous twelve months."
+        },
+        "law": {
+          "title": "Governing law",
+          "body": "These terms are governed by the law applicable at the publisher's registered office: [to be completed]."
+        }
+      }
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "sections": {
+        "what": {
+          "title": "What is a cookie?",
+          "body": "A cookie is a small file stored on your device by your browser. It lets a site remember information between visits."
+        },
+        "used": {
+          "title": "Cookies we use",
+          "body": "Strictly necessary cookies: authentication session (Supabase), chosen language (NEXT_LOCALE), active workspace and display currency preference. They do not require consent because the service cannot work without them."
+        },
+        "analytics": {
+          "title": "Analytics and advertising",
+          "body": "BOUTIQMANAGER uses no advertising cookies or third-party tracking tools in this version. If that changes, a consent banner will be added before any collection."
+        },
+        "manage": {
+          "title": "Managing cookies",
+          "body": "You can delete or block cookies in your browser settings. Blocking necessary cookies will prevent you from logging in to your account."
+        }
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "An overview of your business, computed from your real data.",
+    "filters": {
+      "today": "Today",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "thisYear": "This year",
+      "custom": "Custom period",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply"
+    },
+    "kpi": {
+      "revenue": "Revenue",
+      "sales": "Sales",
+      "pendingOrders": "Pending orders",
+      "completedOrders": "Completed orders",
+      "products": "Products",
+      "customers": "Customers",
+      "conversion": "Payment success rate",
+      "conversionHint": "Share of successful payments among the imported payment attempts. Platforms do not provide visit counts, so this is not a traffic conversion rate.",
+      "conversionUnavailable": "Available once failed or abandoned payments have been imported."
+    },
+    "currencyNote": "Revenue is shown per original currency. No automatic conversion is applied to your stores' amounts.",
+    "vsPrevious": "{delta} vs previous period",
+    "noPrevious": "No comparable previous period",
+    "charts": {
+      "salesOverTime": "Sales over time",
+      "revenueOverTime": "Revenue over time",
+      "periodComparison": "Period comparison",
+      "salesByStore": "Sales by store",
+      "topProducts": "Best-selling products",
+      "current": "Current period",
+      "previous": "Previous period",
+      "sales": "Sales",
+      "revenue": "Revenue",
+      "noData": "No data for this period."
+    },
+    "advancedLocked": {
+      "title": "Advanced statistics",
+      "body": "Period comparison, breakdown by store and product ranking are included in the Pro and Business plans."
+    },
+    "empty": {
+      "noStoreTitle": "Connect your first store",
+      "noStoreBody": "As soon as a Chariow or Shopify store is connected and synced, your sales, orders and customers appear here.",
+      "noStoreCta": "Connect a store",
+      "noSalesTitle": "No sales in this period yet",
+      "noSalesBody": "Change the period or run a sync from the My stores page."
+    },
+    "ordersCap": "Starter plan: only the {count} most recent orders of the current month are counted. Your full data is kept."
+  },
+  "subscription": {
+    "title": "Subscription",
+    "subtitle": "Manage your plan, your limits and your payment history.",
+    "currentPlan": "Current plan",
+    "status": {
+      "starter": "Free",
+      "pending": "Payment awaiting confirmation",
+      "active": "Active",
+      "past_due": "Payment overdue",
+      "cancelled": "Cancelled (benefits kept until the end of the period)",
+      "expired": "Expired",
+      "suspended": "Suspended"
+    },
+    "renewsOn": "Renews on {date}",
+    "endsOn": "Paid access until {date}",
+    "graceUntil": "Grace period until {date}. Settle your payment to keep your plan.",
+    "pendingBody": "We are waiting for Chariow to confirm your payment. Your plan will be activated automatically as soon as it arrives; if nothing changes, contact support and mention the email you paid with.",
+    "usageTitle": "Usage",
+    "usage": {
+      "stores": "Stores",
+      "products": "Products",
+      "storage": "Storage",
+      "pdfExports": "PDF exports this month",
+      "team": "Team members",
+      "aiCredits": "AI credits left"
+    },
+    "unlimited": "unlimited",
+    "upgradeTo": "Upgrade to {plan}",
+    "payOnChariow": "You will be redirected to Chariow to complete the payment. Use the same email address as your account ({email}) so your payment is linked to your workspace.",
+    "continueToChariow": "Continue to Chariow",
+    "cancel": "Cancel my subscription",
+    "cancelTitle": "Cancel your subscription?",
+    "cancelBody": "You keep your plan's benefits until the end of the period you already paid for. No data will be deleted.",
+    "cancelChariowNote": "Important: to stop the charges, also cancel the renewal on Chariow's side. BOUTIQMANAGER cannot do it for you.",
+    "cancelConfirm": "Yes, cancel",
+    "cancelled": "Subscription cancelled. Your benefits stay active until {date}.",
+    "history": "Payment history",
+    "noPayments": "No payments recorded.",
+    "paymentStatus": {
+      "completed": "Successful",
+      "failed": "Failed"
+    },
+    "events": "Plan change history",
+    "noEvents": "No changes yet.",
+    "ownerOnly": "Only the workspace owner can change the subscription.",
+    "downgradeInfo": "If your plan returns to Starter, your products, ebooks, files, orders and customers are kept. You just won't be able to create new items beyond the Starter limits."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile, preferences and security.",
+    "sections": {
+      "profile": "Profile",
+      "email": "Email",
+      "password": "Password",
+      "language": "Language",
+      "currency": "Display currency",
+      "notifications": "Notifications",
+      "security": "Security",
+      "stores": "Connected stores",
+      "subscription": "Subscription",
+      "billing": "Billing"
+    },
+    "emailReadOnly": "To change your email address, contact support.",
+    "currencyHelp": "Only used to show indicative equivalents of BOUTIQMANAGER prices. Amounts billed stay in euros.",
+    "automaticCurrency": "Automatic (based on your country)",
+    "notifyInApp": "In-app notifications",
+    "notifyEmail": "Email notifications",
+    "notifyEmailHelp": "Emails are only sent if the publisher has configured a sending service.",
+    "changePassword": "Change password",
+    "passwordChanged": "Password updated.",
+    "manageStores": "Manage my stores",
+    "manageSubscription": "Manage my subscription",
+    "billingBody": "Payments are made on Chariow. Find your payment history on the Subscription page.",
+    "dangerZone": "Sensitive area",
+    "exportData": "Export my data",
+    "exportDataBody": "Download a copy of your personal data and content as JSON.",
+    "deleteAccountBody": "To delete your account and data, contact support from the Contact page."
+  },
+  "errors": {
+    "UNAUTHORIZED": "Your session has expired. Please log in again.",
+    "FORBIDDEN": "You are not allowed to perform this action.",
+    "NOT_FOUND": "Item not found.",
+    "VALIDATION": "Some fields are invalid. Check the form.",
+    "RATE_LIMITED": "Too many requests. Wait a moment before trying again.",
+    "INTERNAL": "Something went wrong on our side. Please try again shortly.",
+    "NETWORK": "Unable to connect. Check your network and try again.",
+    "PLAN_LIMIT": "Your plan limit has been reached ({metric}: {limit}). Upgrade to keep going. Your work is kept.",
+    "PLAN_FEATURE": "This feature is not included in your current plan.",
+    "ALREADY_SUBSCRIBED": "You already have this plan.",
+    "DOWNGRADE_NOT_VIA_CHECKOUT": "To move to a lower plan, cancel your subscription: the change takes effect at the end of the paid period.",
+    "NO_ACTIVE_SUBSCRIPTION": "There is no active paid subscription to cancel.",
+    "ACCOUNT_SUSPENDED": "Your account is suspended: you can no longer create or edit items.",
+    "OWNER_PROTECTED": "The workspace owner cannot be changed or removed.",
+    "webhook_not_configured": "The payment confirmation service is not configured yet."
+  },
+  "metrics": {
+    "stores": "stores",
+    "products": "products",
+    "pdf_exports": "PDF exports",
+    "storage_bytes": "storage",
+    "team_members": "team members",
+    "teamMembers": "team members"
+  },
+  "notif": {
+    "subscription": {
+      "activated": "Your subscription is active.",
+      "renewed": "Your subscription has been renewed.",
+      "payment_failed": "A subscription payment failed. You can try again from the Subscription page."
+    }
+  }
+}
