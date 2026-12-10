@@ -1,0 +1,13 @@
+import { requireSession } from '@/lib/auth/session';
+import { getEntitlements,consumeOrderViews } from '@/lib/entitlements';
+export const dynamic='force-dynamic';
+export default async function OrdersPage({params}:{params:Promise<{locale:string}>}){
+ const {locale}=await params;const en=locale==='en';const s=await requireSession();const ent=await getEntitlements(s.workspaceId);
+ const limit=ent.limits.ordersViewedPerMonth;const remaining=limit<0?250:Math.max(0,limit-ent.usage.ordersViewedThisMonth);
+ const {data,error}=remaining>0?await s.supabase.from('orders').select('id,number,amount,currency,payment_status,delivery_status,ordered_at,customers(name,email),stores(name)').eq('workspace_id',s.workspaceId).order('ordered_at',{ascending:false}).limit(Math.min(250,remaining)):{data:[],error:null};
+ if(error)throw error;
+ const consumed=await consumeOrderViews(s.workspaceId,ent.plan,data?.length??0);
+ const quotaReached=remaining===0||!consumed;
+ return <div className="mx-auto max-w-6xl space-y-5"><header><h1 className="text-2xl font-semibold">{en?'Orders':'Commandes'}</h1><p className="mt-1 text-sm text-ink-muted">{en?'Orders imported from connected stores.':'Commandes importées depuis vos boutiques connectées.'}</p></header>
+ <section className="card overflow-hidden">{quotaReached?<div className="p-6 text-sm">{en?'Your monthly order-view limit has been reached. Upgrade your plan to view more orders.':'Votre limite mensuelle de consultation des commandes est atteinte. Passez à une offre supérieure pour en consulter davantage.'}</div>:!data?.length?<p className="p-6 text-sm text-ink-muted">{en?'No order data yet. Connect and synchronize a store.':'Aucune commande pour le moment. Connectez puis synchronisez une boutique.'}</p>:<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-canvas text-ink-muted"><tr>{[en?'Order':'Commande',en?'Customer':'Client',en?'Store':'Boutique',en?'Amount':'Montant',en?'Payment':'Paiement',en?'Date':'Date'].map(x=><th key={x} className="px-4 py-3 font-medium">{x}</th>)}</tr></thead><tbody className="divide-y divide-canvas-line">{data.map((o:any)=><tr key={o.id}><td className="px-4 py-3 font-medium">{o.number||o.id.slice(0,8)}</td><td className="px-4 py-3">{o.customers?.name||o.customers?.email||'—'}</td><td className="px-4 py-3">{o.stores?.name||'—'}</td><td className="px-4 py-3">{o.amount==null?'—':new Intl.NumberFormat(en?'en':'fr',{style:'currency',currency:o.currency||'EUR'}).format(Number(o.amount))}</td><td className="px-4 py-3">{o.payment_status||'—'}</td><td className="px-4 py-3">{o.ordered_at?new Date(o.ordered_at).toLocaleDateString(en?'en':'fr'):'—'}</td></tr>)}</tbody></table></div>}</section></div>;
+}

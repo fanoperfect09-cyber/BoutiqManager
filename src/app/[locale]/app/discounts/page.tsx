@@ -1,0 +1,9 @@
+import { requireSession } from '@/lib/auth/session';
+export const dynamic='force-dynamic';
+export default async function DiscountsPage({params}:{params:Promise<{locale:string}>}){
+ const {locale}=await params;const en=locale==='en';const s=await requireSession();
+ const {data,error}=await s.supabase.from('discount_codes').select('id,code,kind,value,active,expires_at,usage_count,stores(name)').eq('workspace_id',s.workspaceId).order('expires_at',{ascending:true}).limit(200);
+ if(error)throw error;
+ return <div className="mx-auto max-w-5xl space-y-5"><header><h1 className="text-2xl font-semibold">{en?'Discount codes':'Codes promotionnels'}</h1><p className="mt-1 text-sm text-ink-muted">{en?'Read-only discount codes synchronized from connected stores.':'Codes promotionnels en lecture seule synchronisés depuis les boutiques connectées.'}</p></header>
+ <section className="card overflow-hidden">{!data?.length?<p className="p-6 text-sm text-ink-muted">{en?'No discount codes imported yet.':'Aucun code promotionnel importé.'}</p>:<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-canvas text-ink-muted"><tr>{['Code',en?'Type':'Type',en?'Value':'Valeur',en?'Status':'Statut',en?'Uses':'Utilisations',en?'Store':'Boutique'].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody className="divide-y divide-canvas-line">{data.map((d:any)=><tr key={d.id}><td className="px-4 py-3 font-semibold">{d.code||'—'}</td><td className="px-4 py-3">{d.kind||'—'}</td><td className="px-4 py-3">{d.value??'—'}</td><td className="px-4 py-3">{d.active?(en?'Active':'Actif'):(en?'Inactive':'Inactif')}</td><td className="px-4 py-3">{d.usage_count??'—'}</td><td className="px-4 py-3">{d.stores?.name||'—'}</td></tr>)}</tbody></table></div>}</section></div>;
+}
