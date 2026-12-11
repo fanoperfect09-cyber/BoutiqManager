@@ -1,0 +1,693 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..7d314db
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,52 @@
++# ===== BOUTIQMANAGER : variables d'environnement =====
++# Copiez ce fichier en .env.local puis remplissez les valeurs.
++# NE COMMITEZ JAMAIS .env.local. Aucune vraie clé ne doit figurer dans ce fichier.
++
++# --- URL publique de l'application ---
++NEXT_PUBLIC_APP_URL=http://localhost:3000
++
++# --- Supabase (Project Settings > API) ---
++NEXT_PUBLIC_SUPABASE_URL=
++NEXT_PUBLIC_SUPABASE_ANON_KEY=
++# SECRET : uniquement côté serveur. Ne jamais préfixer par NEXT_PUBLIC_.
++SUPABASE_SERVICE_ROLE_KEY=
++
++# --- Chiffrement des secrets stockés (clés API boutiques, clés IA des utilisateurs) ---
++# 32 octets en base64. Générer avec : openssl rand -base64 32
++APP_ENCRYPTION_KEY=
++
++# --- Liens de paiement Chariow (abonnements BOUTIQMANAGER) ---
++CHARIOW_PRO_PAYMENT_URL=https://ttzibtgw.mychariow.online/prd_r2bvxfio
++CHARIOW_BUSINESS_PAYMENT_URL=https://ttzibtgw.mychariow.online/prd_jc2ebfpa
++# Identifiants Chariow des deux produits (ex. prd_r2bvxfio) : servent à vérifier le produit concerné dans les Pulses
++CHARIOW_PRO_PRODUCT_ID=prd_r2bvxfio
++CHARIOW_BUSINESS_PRODUCT_ID=prd_jc2ebfpa
++# Secret de signature du Pulse (commence par whsec_) : Automations > Pulses > votre Pulse > Overview > Signing secret
++CHARIOW_PULSE_SECRET=
++# Clé API Chariow du propriétaire (sk_...), facultative : sert à revérifier une vente via GET /v1/sales
++CHARIOW_OWNER_API_KEY=
++
++# --- Shopify (application à créer dans le Partner Dashboard) ---
++SHOPIFY_API_KEY=
++SHOPIFY_API_SECRET=
++SHOPIFY_SCOPES=read_products,read_orders,read_customers
++# Version stable de l'API Admin GraphQL. Vérifier la liste officielle avant déploiement :
++# https://shopify.dev/docs/api/usage/versioning
++SHOPIFY_API_VERSION=2026-07
++
++# --- Email transactionnel (facultatif : sans lui, aucun email n'est envoyé et l'UI l'indique) ---
++RESEND_API_KEY=
++EMAIL_FROM=BOUTIQMANAGER <no-reply@example.com>
++
++# --- IA (facultatif : le cœur de l'application fonctionne sans) ---
++# Clé « plateforme » utilisée pour les crédits IA inclus dans les plans. Vide = IA plateforme désactivée.
++AI_PLATFORM_PROVIDER=anthropic
++AI_PLATFORM_API_KEY=
++AI_PLATFORM_MODEL=
++
++# --- Taux de change ---
++# Source par défaut : open.er-api.com (gratuite, attribution requise, voir README). Remplaçable.
++FX_API_URL=https://open.er-api.com/v6/latest/EUR
++
++# --- Tâches planifiées (Vercel Cron) : secret envoyé en Authorization: Bearer ---
++CRON_SECRET=
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..3e65f77
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,10 @@
++node_modules
++.next
++out
++.env
++.env.local
++.env.*.local
++*.tsbuildinfo
++next-env.d.ts
++.vercel
++coverage
+diff --git a/billing.test.ts b/billing.test.ts
+deleted file mode 100644
+index 3e5f327..0000000
+--- a/billing.test.ts
++++ /dev/null
+@@ -1,55 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { DAY_MS, computeNextPeriod, effectivePlan, graceEnd } from '../src/lib/billing/period.ts';
+-
+-const NOW = new Date('2026-12-10T12:00:00Z');
+-const days = (n: number) => new Date(NOW.getTime() + n * DAY_MS);
+-
+-test('première souscription : période de 30 jours à partir de maintenant', () => {
+-  const p = computeNextPeriod({ now: NOW, currentPeriodEnd: null, samePlan: false, periodDays: 30 });
+-  assert.equal(p.start.getTime(), NOW.getTime());
+-  assert.equal(p.end.getTime(), days(30).getTime());
+-});
+-
+-test('renouvellement en avance : on prolonge depuis la fin de période (aucun jour perdu)', () => {
+-  const p = computeNextPeriod({ now: NOW, currentPeriodEnd: days(5), samePlan: true, periodDays: 30 });
+-  assert.equal(p.start.getTime(), days(5).getTime());
+-  assert.equal(p.end.getTime(), days(35).getTime());
+-});
+-
+-test('renouvellement en retard : on repart de maintenant', () => {
+-  const p = computeNextPeriod({ now: NOW, currentPeriodEnd: days(-3), samePlan: true, periodDays: 30 });
+-  assert.equal(p.start.getTime(), NOW.getTime());
+-});
+-
+-test('changement de plan : on repart de maintenant, sans empiler', () => {
+-  const p = computeNextPeriod({ now: NOW, currentPeriodEnd: days(10), samePlan: false, periodDays: 30 });
+-  assert.equal(p.start.getTime(), NOW.getTime());
+-  assert.equal(p.end.getTime(), days(30).getTime());
+-});
+-
+-test('grâce de 7 jours', () => {
+-  assert.equal(graceEnd(NOW, 7).getTime(), days(7).getTime());
+-});
+-
+-test('plan effectif : actif', () => {
+-  assert.equal(effectivePlan({ plan: 'pro', status: 'active', currentPeriodEnd: days(10), graceEndsAt: null }, NOW), 'pro');
+-  assert.equal(effectivePlan({ plan: 'pro', status: 'active', currentPeriodEnd: days(-0.5), graceEndsAt: null }, NOW), 'pro'); // tolérance 1 jour
+-  assert.equal(effectivePlan({ plan: 'pro', status: 'active', currentPeriodEnd: days(-2), graceEndsAt: null }, NOW), 'starter');
+-});
+-
+-test('plan effectif : annulé = avantages conservés jusqu’à la fin de la période payée', () => {
+-  assert.equal(effectivePlan({ plan: 'business', status: 'cancelled', currentPeriodEnd: days(12), graceEndsAt: null }, NOW), 'business');
+-  assert.equal(effectivePlan({ plan: 'business', status: 'cancelled', currentPeriodEnd: days(-1), graceEndsAt: null }, NOW), 'starter');
+-});
+-
+-test('plan effectif : paiement échoué = plan conservé pendant la grâce, puis Starter', () => {
+-  assert.equal(effectivePlan({ plan: 'pro', status: 'past_due', currentPeriodEnd: days(-1), graceEndsAt: days(6) }, NOW), 'pro');
+-  assert.equal(effectivePlan({ plan: 'pro', status: 'past_due', currentPeriodEnd: days(-9), graceEndsAt: days(-2) }, NOW), 'starter');
+-});
+-
+-test('plan effectif : pending, expired, suspended, starter => Starter', () => {
+-  for (const status of ['pending', 'expired', 'suspended', 'starter'] as const) {
+-    assert.equal(effectivePlan({ plan: 'business', status, currentPeriodEnd: days(20), graceEndsAt: days(20) }, NOW), 'starter');
+-  }
+-});
+diff --git a/crypto.test.ts b/crypto.test.ts
+deleted file mode 100644
+index b84668a..0000000
+--- a/crypto.test.ts
++++ /dev/null
+@@ -1,48 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { randomBytes } from 'node:crypto';
+-import { decryptSecret, encryptSecret, generateToken, hashToken, last4, safeEqual } from '../src/lib/crypto.ts';
+-
+-process.env.APP_ENCRYPTION_KEY = randomBytes(32).toString('base64');
+-
+-test('chiffrement aller-retour', () => {
+-  const secret = 'sk_live_super_secret_123456';
+-  const enc = encryptSecret(secret);
+-  assert.notEqual(enc, secret);
+-  assert.ok(!enc.includes('super_secret'));
+-  assert.equal(decryptSecret(enc), secret);
+-});
+-
+-test('deux chiffrements du même texte diffèrent (IV aléatoire)', () => {
+-  assert.notEqual(encryptSecret('abc'), encryptSecret('abc'));
+-});
+-
+-test('donnée altérée => déchiffrement refusé (GCM authentifié)', () => {
+-  const parts = encryptSecret('hello').split('.');
+-  parts[3] = Buffer.from('tampered').toString('base64url');
+-  assert.throws(() => decryptSecret(parts.join('.')));
+-});
+-
+-test('mauvaise clé => déchiffrement refusé', () => {
+-  const enc = encryptSecret('hello');
+-  process.env.APP_ENCRYPTION_KEY = randomBytes(32).toString('base64');
+-  assert.throws(() => decryptSecret(enc));
+-});
+-
+-test('clé de longueur invalide refusée', () => {
+-  process.env.APP_ENCRYPTION_KEY = Buffer.from('trop-courte').toString('base64');
+-  assert.throws(() => encryptSecret('x'), /32 bytes/);
+-  process.env.APP_ENCRYPTION_KEY = randomBytes(32).toString('base64');
+-});
+-
+-test('jetons : aléatoires, hash stable, comparaison sûre', () => {
+-  const a = generateToken();
+-  const b = generateToken();
+-  assert.notEqual(a, b);
+-  assert.equal(hashToken(a), hashToken(a));
+-  assert.notEqual(hashToken(a), hashToken(b));
+-  assert.equal(safeEqual('x', 'x'), true);
+-  assert.equal(safeEqual('x', 'y'), false);
+-  assert.equal(safeEqual('x', 'xx'), false);
+-  assert.equal(last4('abcdef1234'), '1234');
+-});
+diff --git a/currency.test.ts b/currency.test.ts
+deleted file mode 100644
+index 0986f27..0000000
+--- a/currency.test.ts
++++ /dev/null
+@@ -1,57 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { convertFromEur, currencyForCountry, detectCountry, FCFA_PEG, type FxRates } from '../src/lib/currency.ts';
+-import { PLANS } from '../src/lib/plans.ts';
+-
+-const rates: FxRates = { base: 'EUR', rates: { USD: 1.1, GBP: 0.85 }, fetchedAt: '2026-12-10T00:00:00Z', stale: false };
+-
+-test('Togo : 5,34 € => environ 3 500 FCFA ; 11,43 € => 7 500 FCFA (parité fixe, sans réseau)', () => {
+-  assert.equal(currencyForCountry('TG'), 'XOF');
+-  assert.equal(convertFromEur(PLANS.pro.priceEur, 'XOF', null).local, 3500);
+-  assert.equal(convertFromEur(PLANS.business.priceEur, 'XOF', null).local, 7500);
+-});
+-
+-test('les prix en euros sont cohérents avec les prix FCFA de référence', () => {
+-  for (const plan of [PLANS.pro, PLANS.business]) {
+-    const eur = Math.round((plan.priceFcfaReference / FCFA_PEG) * 100) / 100;
+-    assert.equal(eur, plan.priceEur);
+-  }
+-});
+-
+-test('pays de la zone euro : pas de conversion (pas de prix affiché deux fois)', () => {
+-  for (const c of ['NL', 'FR', 'DE', 'BE', 'IE']) {
+-    assert.equal(currencyForCountry(c), 'EUR');
+-    assert.equal(convertFromEur(5.34, currencyForCountry(c), rates).local, null);
+-  }
+-});
+-
+-test('États-Unis et Royaume-Uni : équivalent indicatif à partir des taux', () => {
+-  assert.equal(currencyForCountry('US'), 'USD');
+-  assert.equal(currencyForCountry('GB'), 'GBP');
+-  assert.equal(convertFromEur(5.34, 'USD', rates).local, 5.87);
+-  assert.equal(convertFromEur(5.34, 'GBP', rates).local, 4.54);
+-});
+-
+-test('taux indisponible : aucune valeur inventée, euro seul', () => {
+-  assert.equal(convertFromEur(5.34, 'USD', null).local, null);
+-  assert.equal(convertFromEur(5.34, 'NGN', rates).local, null); // devise absente des taux
+-});
+-
+-test('taux périmé : conversion marquée stale', () => {
+-  const r = convertFromEur(5.34, 'USD', { ...rates, stale: true });
+-  assert.equal(r.stale, true);
+-  assert.equal(r.local, 5.87);
+-});
+-
+-test('pays inconnu ou absent => EUR', () => {
+-  assert.equal(currencyForCountry(null), 'EUR');
+-  assert.equal(currencyForCountry('ZZ'), 'EUR');
+-});
+-
+-test('détection du pays sans géolocalisation GPS : en-têtes puis Accept-Language', () => {
+-  assert.equal(detectCountry(new Headers({ 'x-vercel-ip-country': 'tg' })), 'TG');
+-  assert.equal(detectCountry(new Headers({ 'cf-ipcountry': 'GH' })), 'GH');
+-  assert.equal(detectCountry(new Headers({ 'accept-language': 'fr-FR,fr;q=0.9' })), 'FR');
+-  assert.equal(detectCountry(new Headers({ 'x-vercel-ip-country': 'XX' })), null);
+-  assert.equal(detectCountry(new Headers()), null);
+-});
+diff --git a/dashboard.test.ts b/dashboard.test.ts
+deleted file mode 100644
+index 3929806..0000000
+--- a/dashboard.test.ts
++++ /dev/null
+@@ -1,105 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { buildSeries, deltaPercent, primaryCurrency, resolveRange, salesByStore, summarize, type OrderRow } from '../src/lib/dashboard.ts';
+-
+-const NOW = new Date('2026-12-10T15:00:00Z');
+-const row = (o: Partial<OrderRow>): OrderRow => ({
+-  store_id: 's1', amount: 10, currency: 'EUR', payment_status: 'paid', delivery_status: 'delivered', ordered_at: '2026-12-09T10:00:00Z', ...o,
+-});
+-
+-test('périodes : 7 jours = 7 jours civils complets terminant aujourd’hui (UTC)', () => {
+-  const r = resolveRange('7', undefined, undefined, NOW);
+-  assert.equal(r.from.toISOString(), '2026-12-04T00:00:00.000Z');
+-  assert.equal(r.to.toISOString(), '2026-12-10T23:59:59.999Z');
+-  assert.equal(r.prevTo.toISOString(), '2026-12-03T23:59:59.999Z');
+-  assert.equal(r.prevFrom.toISOString(), '2026-11-27T00:00:00.000Z');
+-});
+-
+-test('périodes : aujourd’hui, 30, 90, cette année', () => {
+-  assert.equal(resolveRange('today', undefined, undefined, NOW).from.toISOString(), '2026-12-10T00:00:00.000Z');
+-  assert.equal(resolveRange('30', undefined, undefined, NOW).from.toISOString(), '2026-11-11T00:00:00.000Z');
+-  assert.equal(resolveRange('90', undefined, undefined, NOW).from.toISOString(), '2026-09-12T00:00:00.000Z');
+-  assert.equal(resolveRange('year', undefined, undefined, NOW).from.toISOString(), '2026-01-01T00:00:00.000Z');
+-});
+-
+-test('période personnalisée valide ; dates invalides ou inversées => retour à 30 jours', () => {
+-  const ok = resolveRange('custom', '2026-11-01', '2026-11-30', NOW);
+-  assert.equal(ok.key, 'custom');
+-  assert.equal(ok.to.toISOString(), '2026-11-30T23:59:59.999Z');
+-  assert.equal(resolveRange('custom', '2026-11-30', '2026-11-01', NOW).key, '30');
+-  assert.equal(resolveRange('custom', 'abc', 'def', NOW).key, '30');
+-  assert.equal(resolveRange('n’importe quoi', undefined, undefined, NOW).key, '30');
+-});
+-
+-test('synthèse : ne compte que la période, par devise, sans conversion', () => {
+-  const r = resolveRange('30', undefined, undefined, NOW);
+-  const orders = [
+-    row({ amount: 10 }),
+-    row({ amount: 5.5 }),
+-    row({ amount: 7000, currency: 'XOF' }),
+-    row({ payment_status: 'pending' }),
+-    row({ ordered_at: '2026-01-01T00:00:00Z' }), // hors période
+-  ];
+-  const s = summarize(orders, r.from, r.to);
+-  assert.equal(s.paidCount, 3);
+-  assert.equal(s.pendingCount, 1);
+-  assert.deepEqual(s.revenueByCurrency, { EUR: 15.5, XOF: 7000 });
+-});
+-
+-test('commande terminée = payée et livraison non « pending »', () => {
+-  const r = resolveRange('30', undefined, undefined, NOW);
+-  const s = summarize([row({}), row({ delivery_status: 'pending' }), row({ delivery_status: null }), row({ delivery_status: 'not_applicable' })], r.from, r.to);
+-  assert.equal(s.paidCount, 4);
+-  assert.equal(s.completedCount, 3);
+-});
+-
+-test('taux de réussite du paiement : indisponible sans tentative non aboutie, sinon payées / tentatives', () => {
+-  const r = resolveRange('30', undefined, undefined, NOW);
+-  assert.equal(summarize([row({}), row({})], r.from, r.to).paymentSuccessRate, null);
+-  const s = summarize([row({}), row({}), row({ payment_status: 'failed' }), row({ payment_status: 'abandoned' })], r.from, r.to);
+-  assert.equal(s.paymentSuccessRate, 0.5);
+-});
+-
+-test('remboursées et statut inconnu exclus des ventes et du chiffre d’affaires', () => {
+-  const r = resolveRange('30', undefined, undefined, NOW);
+-  const s = summarize([row({ payment_status: 'refunded' }), row({ payment_status: null })], r.from, r.to);
+-  assert.equal(s.paidCount, 0);
+-  assert.deepEqual(s.revenueByCurrency, {});
+-});
+-
+-test('aucune donnée : zéros et séries à zéro, jamais de chiffres inventés', () => {
+-  const r = resolveRange('7', undefined, undefined, NOW);
+-  const s = summarize([], r.from, r.to);
+-  assert.equal(s.paidCount, 0);
+-  assert.equal(primaryCurrency(s.revenueByCurrency), null);
+-  const series = buildSeries([], r.from, r.to, null);
+-  assert.equal(series.length, 7);
+-  assert.ok(series.every((p) => p.sales === 0 && p.revenue === 0));
+-});
+-
+-test('série journalière : tous les jours présents, ventes et CA de la devise principale', () => {
+-  const r = resolveRange('7', undefined, undefined, NOW);
+-  const series = buildSeries([row({ amount: 10 }), row({ amount: 20 }), row({ amount: 999, currency: 'USD' })], r.from, r.to, 'EUR');
+-  const d = series.find((p) => p.label === '2026-12-09')!;
+-  assert.equal(d.sales, 3);
+-  assert.equal(d.revenue, 30); // USD exclu du CA en EUR
+-});
+-
+-test('série mensuelle au-delà de 92 jours', () => {
+-  const r = resolveRange('year', undefined, undefined, NOW);
+-  const series = buildSeries([row({ ordered_at: '2026-03-15T00:00:00Z' })], r.from, r.to, 'EUR');
+-  assert.equal(series.length, 12);
+-  assert.equal(series.find((p) => p.label === '2026-03')!.sales, 1);
+-});
+-
+-test('répartition par boutique et devise principale', () => {
+-  const r = resolveRange('30', undefined, undefined, NOW);
+-  assert.deepEqual(salesByStore([row({}), row({}), row({ store_id: 's2' })], r.from, r.to), { s1: 2, s2: 1 });
+-  assert.equal(primaryCurrency({ EUR: 10, XOF: 5000 }), 'XOF');
+-});
+-
+-test('variation : null si période précédente vide', () => {
+-  assert.equal(deltaPercent(10, 0), null);
+-  assert.equal(deltaPercent(15, 10), 50);
+-  assert.equal(deltaPercent(5, 10), -50);
+-});
+diff --git a/i18n.test.ts b/i18n.test.ts
+deleted file mode 100644
+index a7ca2d5..0000000
+--- a/i18n.test.ts
++++ /dev/null
+@@ -1,74 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { readFileSync, readdirSync, statSync } from 'node:fs';
+-import { join } from 'node:path';
+-
+-const load = (l: string) => JSON.parse(readFileSync(new URL(`../messages/${l}.json`, import.meta.url), 'utf8'));
+-const fr = load('fr');
+-const en = load('en');
+-
+-function keys(obj: unknown, prefix = ''): string[] {
+-  if (obj && typeof obj === 'object') {
+-    return Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k));
+-  }
+-  return [prefix];
+-}
+-
+-function leaves(obj: unknown, prefix = ''): Record<string, string> {
+-  if (obj && typeof obj === 'object') {
+-    return Object.assign({}, ...Object.entries(obj as Record<string, unknown>).map(([k, v]) => leaves(v, prefix ? `${prefix}.${k}` : k)));
+-  }
+-  return { [prefix]: String(obj) };
+-}
+-
+-test('fr.json et en.json ont exactement les mêmes clés', () => {
+-  const a = new Set(keys(fr));
+-  const b = new Set(keys(en));
+-  const missingInEn = [...a].filter((k) => !b.has(k));
+-  const missingInFr = [...b].filter((k) => !a.has(k));
+-  assert.deepEqual(missingInEn, [], `clés absentes de en.json : ${missingInEn.join(', ')}`);
+-  assert.deepEqual(missingInFr, [], `clés absentes de fr.json : ${missingInFr.join(', ')}`);
+-});
+-
+-test('aucune valeur vide', () => {
+-  for (const [name, dict] of [['fr', fr], ['en', en]] as const) {
+-    for (const [k, v] of Object.entries(leaves(dict))) assert.ok(v.trim().length > 0, `${name}:${k} est vide`);
+-  }
+-});
+-
+-test('les variables {placeholders} sont identiques dans les deux langues', () => {
+-  const a = leaves(fr);
+-  const b = leaves(en);
+-  const vars = (s: string) => [...s.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]).sort().join(',');
+-  for (const k of Object.keys(a)) {
+-    if (b[k] !== undefined) assert.equal(vars(a[k]), vars(b[k]), `variables différentes pour ${k}`);
+-  }
+-});
+-
+-test('les balises riches (<terms>, <privacy>) sont présentes dans les deux langues', () => {
+-  const a = leaves(fr);
+-  const b = leaves(en);
+-  const tags = (s: string) => [...s.matchAll(/<(\w+)>/g)].map((m) => m[1]).sort().join(',');
+-  for (const k of Object.keys(a)) assert.equal(tags(a[k]), tags(b[k]), `balises différentes pour ${k}`);
+-});
+-
+-test('toutes les clés de t("...") utilisées dans le code existent dans fr.json', () => {
+-  const have = new Set(keys(fr));
+-  const root = new URL('../src/', import.meta.url).pathname;
+-  const files: string[] = [];
+-  (function walk(dir: string) {
+-    for (const e of readdirSync(dir)) {
+-      const p = join(dir, e);
+-      statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(e) && files.push(p);
+-    }
+-  })(root);
+-  // Vérification volontairement prudente : seules les clés littérales de la forme t('a.b.c') sont contrôlées,
+-  // et uniquement lorsque le fichier n'utilise pas de namespace (useTranslations('ns')).
+-  const missing: string[] = [];
+-  for (const f of files) {
+-    const src = readFileSync(f, 'utf8');
+-    if (/useTranslations\(\s*['"`]/.test(src) || /getTranslations\(\s*[{'"`]/.test(src)) continue;
+-    for (const m of src.matchAll(/\bt\(\s*'([a-zA-Z0-9_.]+)'/g)) if (!have.has(m[1])) missing.push(`${f}: ${m[1]}`);
+-  }
+-  assert.deepEqual(missing, []);
+-});
+diff --git a/plans.test.ts b/plans.test.ts
+deleted file mode 100644
+index ca5d539..0000000
+--- a/plans.test.ts
++++ /dev/null
+@@ -1,55 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
+-import { PLANS, planFromChariowProductId, chariowPaymentUrl, chariowProductId, planHasFeature } from '../src/lib/plans.ts';
+-
+-test('limites du cahier des charges (section 18)', () => {
+-  assert.deepEqual(
+-    [PLANS.starter.limits.stores, PLANS.pro.limits.stores, PLANS.business.limits.stores],
+-    [1, 2, 5],
+-  );
+-  assert.deepEqual(
+-    [PLANS.starter.limits.products, PLANS.pro.limits.products, PLANS.business.limits.products],
+-    [5, 100, 500],
+-  );
+-  assert.deepEqual(
+-    [PLANS.starter.limits.pdfExportsPerMonth, PLANS.pro.limits.pdfExportsPerMonth, PLANS.business.limits.pdfExportsPerMonth],
+-    [2, 20, 100],
+-  );
+-  assert.equal(PLANS.starter.limits.ordersViewedPerMonth, 100);
+-  assert.equal(PLANS.starter.limits.aiCreditsPerMonth, 0);
+-  assert.equal(PLANS.pro.priceEur, 5.34);
+-  assert.equal(PLANS.business.priceEur, 11.43);
+-  assert.equal(PLANS.pro.recommended, true);
+-});
+-
+-test('les liens de paiement PRO et BUSINESS ne sont pas inversés', () => {
+-  assert.equal(chariowPaymentUrl('pro'), 'https://ttzibtgw.mychariow.online/prd_r2bvxfio');
+-  assert.equal(chariowPaymentUrl('business'), 'https://ttzibtgw.mychariow.online/prd_jc2ebfpa');
+-  assert.equal(planFromChariowProductId('prd_r2bvxfio'), 'pro');
+-  assert.equal(planFromChariowProductId('prd_jc2ebfpa'), 'business');
+-  assert.equal(planFromChariowProductId('prd_autre'), null);
+-  assert.equal(planFromChariowProductId(null), null);
+-  assert.notEqual(chariowProductId('pro'), chariowProductId('business'));
+-});
+-
+-test('fonctionnalités par plan', () => {
+-  assert.equal(planHasFeature('starter', 'ai'), false);
+-  assert.equal(planHasFeature('pro', 'team'), false);
+-  assert.equal(planHasFeature('business', 'team'), true);
+-  assert.equal(planHasFeature('pro', 'automations_advanced'), false);
+-  assert.equal(planHasFeature('business', 'automations_advanced'), true);
+-});
+-
+-test('cohérence TypeScript <-> SQL : mêmes limites dans plan_limit()', () => {
+-  const sql = readFileSync(new URL('../supabase/migrations/0002_functions.sql', import.meta.url), 'utf8');
+-  const expect = (metric: string, values: [number, number, number]) => {
+-    const block = sql.split(`when '${metric}'`)[1]?.split('\n')[0] ?? '';
+-    const nums = [...block.matchAll(/\b(\d+)\b/g)].map((m) => Number(m[1]));
+-    for (const v of values) assert.ok(nums.includes(v), `${metric}: ${v} absent du SQL (${block.trim()})`);
+-  };
+-  expect('stores', [1, 2, 5]);
+-  expect('products', [5, 100, 500]);
+-  expect('pdf_exports', [2, 20, 100]);
+-  expect('orders_viewed', [100, 100, 100]);
+-});
+diff --git a/pulse.test.ts b/pulse.test.ts
+deleted file mode 100644
+index b8bf598..0000000
+--- a/pulse.test.ts
++++ /dev/null
+@@ -1,68 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { createHmac } from 'node:crypto';
+-import { isPaidSaleStatus, parseSalePulse, signPulse, verifyPulseSignature } from '../src/lib/chariow/pulse.ts';
+-
+-const SECRET = 'whsec_test_secret';
+-const BODY = JSON.stringify({
+-  event: 'successful.sale',
+-  sale: { id: 'sal_1', status: 'completed', amount: { value: 5.34, currency: 'EUR' } },
+-  product: { id: 'prd_r2bvxfio', name: 'BOUTIQMANAGER PRO' },
+-  customer: { id: 'cus_1', name: 'Ama K', email: '  Ama@Example.COM ' },
+-});
+-
+-test('signature valide acceptée (format sha256=<hex> sur le corps brut)', () => {
+-  const header = 'sha256=' + createHmac('sha256', SECRET).update(BODY).digest('hex');
+-  assert.equal(verifyPulseSignature(BODY, header, SECRET), true);
+-  assert.equal(verifyPulseSignature(Buffer.from(BODY), header, SECRET), true);
+-});
+-
+-test('signature absente, vide ou mauvaise refusée', () => {
+-  assert.equal(verifyPulseSignature(BODY, null, SECRET), false);
+-  assert.equal(verifyPulseSignature(BODY, '', SECRET), false);
+-  assert.equal(verifyPulseSignature(BODY, 'sha256=deadbeef', SECRET), false);
+-  assert.equal(verifyPulseSignature(BODY, signPulse(BODY, 'autre_secret'), SECRET), false);
+-});
+-
+-test('corps modifié d’un octet => signature refusée', () => {
+-  const header = signPulse(BODY, SECRET);
+-  assert.equal(verifyPulseSignature(BODY.replace('5.34', '0.01'), header, SECRET), false);
+-});
+-
+-test('re-sérialiser le JSON change la signature (on signe le corps brut)', () => {
+-  const raw = '{"a":"\\/path","b":1}';
+-  const header = signPulse(raw, SECRET);
+-  const reserialized = JSON.stringify(JSON.parse(raw));
+-  assert.notEqual(reserialized, raw);
+-  assert.equal(verifyPulseSignature(reserialized, header, SECRET), false);
+-  assert.equal(verifyPulseSignature(raw, header, SECRET), true);
+-});
+-
+-test('secret vide refusé même avec en-tête cohérent', () => {
+-  assert.equal(verifyPulseSignature(BODY, signPulse(BODY, ''), ''), false);
+-});
+-
+-test('parseSalePulse extrait montant objet, produit, email normalisé', () => {
+-  const p = parseSalePulse(JSON.parse(BODY));
+-  assert.equal(p.saleId, 'sal_1');
+-  assert.equal(p.productId, 'prd_r2bvxfio');
+-  assert.equal(p.amount, 5.34);
+-  assert.equal(p.currency, 'EUR');
+-  assert.equal(p.buyerEmail, 'ama@example.com');
+-});
+-
+-test('parseSalePulse accepte un montant numérique et des champs manquants', () => {
+-  const p = parseSalePulse({ sale: { id: 's', amount: 12 }, product: {}, customer: {} });
+-  assert.equal(p.amount, 12);
+-  assert.equal(p.productId, null);
+-  assert.equal(p.buyerEmail, null);
+-  assert.deepEqual(parseSalePulse(null).saleId, null);
+-});
+-
+-test('statuts de vente payés', () => {
+-  assert.equal(isPaidSaleStatus('completed'), true);
+-  assert.equal(isPaidSaleStatus('settled'), true);
+-  for (const s of ['initiated', 'awaiting_payment', 'failed', 'abandoned', null]) {
+-    assert.equal(isPaidSaleStatus(s as string | null), false);
+-  }
+-});
+diff --git a/src/app/[locale]/app/automations/page.tsx b/src/app/[locale]/app/automations/page.tsx
+index 3e23aab..1e56437 100644
+--- a/src/app/[locale]/app/automations/page.tsx
++++ b/src/app/[locale]/app/automations/page.tsx
+@@ -6,7 +6,7 @@ const ITEMS=[['new_sale_notification','Nouvelle vente','New sale notification','
+ export default async function AutomationsPage({params}:{params:Promise<{locale:string}>}){
+  const {locale}=await params;const en=locale==='en';const s=await requireSession();
+  const [{data,error},ent]=await Promise.all([s.supabase.from('automations').select('key,enabled,last_run_at,last_status').eq('workspace_id',s.workspaceId),getEntitlements(s.workspaceId)]);
+- if(error)throw error;const current=new Map((data??[]).map((x:any)=>[x.key,x]));
++ if(error)throw error;const current=new Map<string,any>((data??[]).map((x:any)=>[String(x.key),x] as [string,any]));
+  return <div className="mx-auto max-w-4xl space-y-5"><header><h1 className="text-2xl font-semibold">{en?'Automations':'Automatisations'}</h1><p className="mt-1 text-sm text-ink-muted">{en?'Enable available workflow rules for your workspace.':'Activez les règles de workflow disponibles dans votre espace.'}</p></header>
+  <div className="space-y-3">{ITEMS.map(([key,frTitle,enTitle,feature])=>{const row=current.get(key);const allowed=feature==='automations'?['pro','business'].includes(ent.plan):ent.plan==='business';return <section key={key} className="card flex flex-wrap items-center justify-between gap-3 p-5"><div><h2 className="font-semibold">{en?enTitle:frTitle}</h2><p className="mt-1 text-xs text-ink-muted">{allowed?(row?.last_run_at?`${en?'Last run':'Dernière exécution'}: ${new Date(row.last_run_at).toLocaleString(en?'en':'fr')}`:(en?'Not run yet':'Pas encore exécutée')):(en?'Requires a higher plan':'Nécessite une offre supérieure')}</p></div><form action={setAutomation} className="flex items-center gap-2"><input type="hidden" name="key" value={key}/><input type="hidden" name="enabled" value={row?.enabled?'false':'true'}/><button disabled={!allowed} className={`rounded-xl px-4 py-2 text-sm font-semibold ${row?.enabled?'bg-emerald-50 text-emerald-700':'bg-canvas text-ink'} disabled:opacity-40`}>{row?.enabled?(en?'Enabled':'Activée'):(en?'Enable':'Activer')}</button></form></section>})}</div>
+  <p className="text-xs text-ink-muted">{en?'Note: enabling a rule stores its configuration. Actual scheduled execution requires a configured cron job and the relevant platform event source.':'Note : activer une règle enregistre sa configuration. Son exécution réelle nécessite une tâche planifiée configurée et une source d’événements adaptée.'}</p></div>;
+diff --git a/src/app/[locale]/app/stores/actions.ts b/src/app/[locale]/app/stores/actions.ts
+index e2e355c..e5cffd2 100644
+--- a/src/app/[locale]/app/stores/actions.ts
++++ b/src/app/[locale]/app/stores/actions.ts
+@@ -145,7 +145,7 @@ export async function syncShopify(formData:FormData){
+  let productCursor:string|null=null,orderCursor:string|null=null,productsSynced=0,ordersSynced=0,customersSynced=0;
+  let productsComplete=false,ordersComplete=false;
+  for(let page=0;page<10;page++){
+-  const result=await shopifyGraphql<any>(shop,token,productQuery,{after:productCursor});
++  const result:any=await shopifyGraphql<any>(shop,token,productQuery,{after:productCursor});
+   for(const edge of result.products.edges??[]){
+    const p=edge.node;const externalId=String(p.id);const price=Number(p.priceRangeV2?.minVariantPrice?.amount??0);const currency=String(p.priceRangeV2?.minVariantPrice?.currencyCode??'EUR').slice(0,3);
+    const link=await admin.from('product_links').select('product_id').eq('store_id',storeId).eq('external_id',externalId).maybeSingle();
+@@ -155,7 +155,7 @@ export async function syncShopify(formData:FormData){
+   productsComplete=!result.products.pageInfo.hasNextPage;productCursor=result.products.pageInfo.endCursor;if(productsComplete)break;
+  }
+  for(let page=0;page<10;page++){
+-  const result=await shopifyGraphql<any>(shop,token,orderQuery,{after:orderCursor});
++  const result:any=await shopifyGraphql<any>(shop,token,orderQuery,{after:orderCursor});
+   for(const edge of result.orders.edges??[]){
+    const o=edge.node;const cust=o.customer;let customerId:string|undefined;
+    if(cust?.id){const {data:c,error}=await admin.from('customers').upsert({workspace_id:s.workspaceId,store_id:storeId,external_id:String(cust.id),name:null,email:null,currency:String(o.totalPriceSet?.shopMoney?.currencyCode??'EUR')},{onConflict:'store_id,external_id'}).select('id').single();if(!error&&c){customerId=c.id;customersSynced++;}}
+diff --git a/src/app/[locale]/layout.tsx b/src/app/[locale]/layout.tsx
+index 01e055a..caf3156 100644
+--- a/src/app/[locale]/layout.tsx
++++ b/src/app/[locale]/layout.tsx
+@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
+ import type { ReactNode } from 'react';
+ import { Inter } from 'next/font/google';
+ import { notFound } from 'next/navigation';
+-import { hasLocale, NextIntlClientProvider } from 'next-intl';
++import { NextIntlClientProvider } from 'next-intl';
+ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+ import { Toaster } from 'sonner';
+-import { routing } from '@/i18n/routing';
++import { routing, isLocale } from '@/i18n/routing';
+ 
+ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+ 
+@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
+ 
+ export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+   const { locale } = await params;
+-  if (!hasLocale(routing.locales, locale)) notFound();
++  if (!isLocale(locale)) notFound();
+   setRequestLocale(locale);
+   const messages = await getMessages();
+ 
+diff --git a/src/i18n/request.ts b/src/i18n/request.ts
+index 60a6255..a0385f5 100644
+--- a/src/i18n/request.ts
++++ b/src/i18n/request.ts
+@@ -1,10 +1,9 @@
+ import { getRequestConfig } from 'next-intl/server';
+-import { hasLocale } from 'next-intl';
+-import { routing } from './routing';
++import { routing, isLocale } from './routing';
+ 
+ export default getRequestConfig(async ({ requestLocale }) => {
+   const requested = await requestLocale;
+-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
++  const locale = isLocale(requested) ? requested : routing.defaultLocale;
+   return {
+     locale,
+     messages: (await import(`../../messages/${locale}.json`)).default,
+diff --git a/src/i18n/routing.ts b/src/i18n/routing.ts
+index 20b4ab0..84d7811 100644
+--- a/src/i18n/routing.ts
++++ b/src/i18n/routing.ts
+@@ -7,3 +7,8 @@ export const routing = defineRouting({
+ });
+ 
+ export type Locale = (typeof routing.locales)[number];
++
++/** Remplace `hasLocale` de next-intl (disponible seulement à partir de la v4). */
++export function isLocale(value: unknown): value is Locale {
++  return typeof value === 'string' && (routing.locales as readonly string[]).includes(value);
++}
+diff --git a/src/lib/supabase/admin.ts b/src/lib/supabase/admin.ts
+index 457fc80..32adc06 100644
+--- a/src/lib/supabase/admin.ts
++++ b/src/lib/supabase/admin.ts
+@@ -1,14 +1,16 @@
+ import 'server-only';
+-import { createClient } from '@supabase/supabase-js';
++import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+ 
+ /**
+  * Client « service role » : CONTOURNE la RLS. À n'utiliser que dans du code serveur,
+  * après avoir vérifié soi-même l'identité et les droits de l'appelant.
+  * La clé SUPABASE_SERVICE_ROLE_KEY ne doit jamais atteindre le navigateur.
+  */
+-let cached: ReturnType<typeof createClient> | null = null;
++// Typage explicite : sans schéma généré, `ReturnType<typeof createClient>` se résout en tables `never`
++// et fait échouer `next build` sur tous les insert/upsert (« workspace_id does not exist in type never[] »).
++let cached: SupabaseClient<any, 'public', any> | null = null;
+ 
+-export function createAdminClient() {
++export function createAdminClient(): SupabaseClient<any, 'public', any> {
+   if (cached) return cached;
+   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
