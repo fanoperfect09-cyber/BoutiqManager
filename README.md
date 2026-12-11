@@ -1,57 +1,37 @@
-# BOUTIQMANAGER
+# BOUTIQMANAGER — HTML, CSS et JavaScript
 
-SaaS bilingue (FR/EN), multidevise (référence euro), pour créer, gérer et vendre des produits numériques (Chariow, Shopify).
+Application web sans framework : HTML natif, CSS et JavaScript ES modules. Supabase fournit l’authentification, PostgreSQL et Storage. Déploiement prévu sur Vercel (site statique + fonctions Node.js).
 
-> **État : lots 1 à 3 assemblés ; mise en production non certifiée.** Les 52 tests unitaires et l'analyse syntaxique TypeScript/TSX passent, mais l'installation des dépendances a expiré : le typage complet et `next build` restent à exécuter. Consultez `docs/STATUS-2026-12-10.md`.
+## État réel de cette livraison
 
-## Stack
-Next.js (App Router) · React · TypeScript · Tailwind CSS · next-intl · Supabase (Postgres, Auth, Storage, RLS) · Recharts · Vercel.
+Cette archive est une base de travail intégrée, pas une version SaaS prête à encaisser des abonnements en production. Le code comprend les pages publiques, inscription/connexion/réinitialisation, création de l’espace par trigger, tableau de bord avec requêtes Supabase, gestion basique du catalogue, paramètres, vues de consultation et création de fiches ebook. Les chiffres visibles dans l’aperçu marketing sont illustratifs, pas des données réelles.
 
-## Lancer en local
-```bash
-cp .env.example .env.local     # puis remplir (voir docs/DEPLOYMENT.md)
-npm install
-npm run typecheck              # à lancer en premier : le projet n'a jamais été compilé
-npm run dev                    # http://localhost:3000  → redirigé vers /fr
-npm test                       # 52 tests unitaires (Node 22+ natif)
-```
-Prérequis : Node ≥ 22.6, un projet Supabase avec les migrations `supabase/migrations/*.sql` exécutées dans l'ordre.
+À finaliser avant commercialisation : webhook Chariow signé et idempotent, synchronisations Chariow/Shopify, quotas contrôlés côté serveur, rôles d’équipe complets, éditeur ebook complet et PDF, automatisations exécutées, notifications, admin sécurisé, stockage/téléchargement avec URLs temporaires et tests de sécurité. Les routes non terminées renvoient une erreur explicite au lieu de simuler une réussite.
 
-## Documentation
-- `docs/DEPLOYMENT.md` : Supabase, GitHub, Vercel, sauvegardes, limites des offres gratuites.
-- `docs/CHARIOW.md` : paiements d'abonnement, Pulse (webhook), connexion de boutiques.
-- `TESTING.md` : état des tests.
+## Configuration
 
-## Architecture
-```
-messages/{fr,en}.json          traductions (parité vérifiée par test)
-supabase/migrations/           schéma, fonctions/quotas, RLS, storage, contact, livraison sécurisée
-src/i18n/                      routage /fr /en
-src/middleware.ts              i18n + session + protection /app et /admin
-src/lib/plans.ts               plans, limites, liens Chariow (source TS)
-src/lib/entitlements.ts        droits et quotas (serveur) ; triggers SQL = 2e barrière
-src/lib/chariow/               client API + vérification des Pulses
-src/lib/billing/               cycle d'abonnement, traitement des Pulses
-src/lib/{currency,fx}.ts       conversion indicative, cache 24 h, repli
-src/lib/auth/session.ts        session, espace actif, rôle, admin plateforme (serveur)
-src/app/[locale]/(marketing)   accueil, fonctionnalités, tarifs, contact, légal
-src/app/[locale]/(auth)        connexion, inscription, mot de passe
-src/app/[locale]/app           application privée (layout, tableau de bord, abonnement)
-src/app/api/                   webhooks Chariow, facturation, recherche, notifications, contact
-```
+1. Vérifier `assets/js/config.js`. La clé `sb_publishable_...` est une clé publique destinée au navigateur ; ne jamais y mettre une clé `service_role`, un mot de passe ou un secret fournisseur.
+2. Dans Supabase Authentication → URL Configuration, configurer le Site URL et les Redirect URLs de votre domaine Vercel (`/login.html` et `/app.html`).
+3. Examiner les migrations SQL dans `supabase/migrations/` avant exécution. **Ne pas les appliquer aveuglément à une base existante** : comparer d’abord tables, colonnes, triggers et policies. Faire une sauvegarde.
+4. Vérifier le bucket privé `workspace-files` et ses policies Storage avant d’y déposer des fichiers réels.
+5. Dans Vercel, importer le dépôt, Framework Preset `Other`, Build Command vide, Output Directory `.`. Les fonctions dans `api/` sont des fonctions serveur Vercel.
+6. Copier `.env.example` dans les variables d’environnement Vercel et renseigner uniquement les secrets serveur nécessaires. Ne jamais committer `.env`.
 
-## Sécurité en bref
-RLS sur toutes les tables ; écritures sensibles (paiements, abonnements, identifiants) réservées au serveur ; plan appliqué côté serveur **et** par triggers SQL ; rôle administrateur lu dans une table inaccessible au client ; secrets uniquement en variables d'environnement ; clés de boutiques et clés IA chiffrées AES-256-GCM ; webhooks vérifiés par signature et dédupliqués.
+## Arborescence
 
-## Modules livrés dans le lot 3
-- Gestion du catalogue produit (création, modification, archivage) avec quotas.
-- Connexion Chariow par clé API chiffrée, import paginé produits/ventes/clients/codes promo.
-- Shopify OAuth avec `state`, HMAC, jetons offline expirants et renouvellement, synchronisation GraphQL des produits/commandes.
-- Bibliothèque privée Storage, liens de téléchargement signés à durée courte et quota atomique de téléchargements par lien.
-- Commandes, clients, avis, codes promo, Ebook Creator TipTap et export PDF.
-- Automatisations configurables, invitations d'équipe, paramètres de profil et coffre de clés IA BYOK.
+- `index.html`, `login.html`, `app.html` : pages publiques, authentification et application.
+- `assets/css/` et `assets/js/` : styles et logique navigateur.
+- `api/` : fonctions serveur Vercel (certaines volontairement non activées).
+- `supabase/migrations/` : schéma initial et durcissement RLS proposé.
+- `docs/` : intégrations et procédure de test.
 
-Certaines fonctions sont des écrans de consultation/configuration : les avis individuels Chariow ne sont pas exposés par l'API documentée ; l'exécution planifiée des automatisations et la génération IA ne sont pas activées dans ce lot.
+## Intégrations et sécurité
 
-## Textes légaux
-Les pages Confidentialité, Conditions et Cookies sont des **modèles** à compléter (éditeur, adresse, droit applicable) et à faire relire par un juriste.
+- Chariow : les liens de paiement PRO et BUSINESS ouvrent le checkout mais ne changent pas le plan. Il faut encore implémenter la vérification serveur d’un webhook officiel signé ou une vérification API fiable, la validation du produit, l’idempotence et le cycle d’abonnement.
+- Shopify : les routes OAuth présentes sont une base incomplète ; ne pas annoncer une boutique synchronisée tant que le retour OAuth n’est pas lié au workspace, que le jeton n’est pas stocké chiffré côté serveur et que les scopes/API ne sont pas validés.
+- Ne jamais exposer les secrets dans `assets/js/`. Les contrôles d’accès reposent sur RLS et des validations serveur, pas sur le masquage de boutons.
+- Les fonctions PDF et administration non implémentées répondent explicitement `501`.
+
+## Tests
+
+Consulter `docs/TESTS.md`. Tester création de compte, confirmation email, connexion, création de produit, isolation avec un second compte, policies et redirections. Les tests automatisés ne remplacent pas ces tests d’intégration. Servir le dossier avec un serveur HTTP local, pas `file://`. Aucun bundler n’est nécessaire.
