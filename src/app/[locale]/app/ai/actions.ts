@@ -8,7 +8,21 @@ export async function saveAiKey(formData:FormData){
  const s=await requireWritableSession(['owner','admin']);const ent=await getEntitlements(s.workspaceId);assertFeature(ent.plan,'ai');
  const provider=String(formData.get('provider')??'');const key=String(formData.get('apiKey')??'').trim();
  if(!['openai','anthropic','google'].includes(provider)||key.length<20||key.length>500)throw new Error('Fournisseur ou clé invalide.');
- const admin=createAdminClient();const {error}=await admin.from('ai_user_keys').upsert({workspace_id:s.workspaceId,provider,key_encrypted:encryptSecret(key),last4:last4(key),created_by:s.userId},{onConflict:'workspace_id,provider'});
+ const admin = createAdminClient();
+
+const keyRecord = {
+  workspace_id: s.workspaceId,
+  provider,
+  key_encrypted: encryptSecret(key),
+  last4: last4(key),
+  created_by: s.userId
+};
+
+const { error } = await admin
+  .from('ai_user_keys')
+  .upsert(keyRecord as never, {
+    onConflict: 'workspace_id,provider'
+  });
  if(error)throw error;
  revalidatePath('/fr/app/ai');revalidatePath('/en/app/ai');
 }
