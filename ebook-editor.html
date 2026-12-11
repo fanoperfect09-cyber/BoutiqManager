@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Créateur d'ebooks — BoutiqManager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/ebook-editor.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="app.html">← <span>Boutiq<strong>Manager</strong></span></a>
+    <div class="top-actions">
+      <span id="save-state" class="save-state">Non enregistré</span>
+      <button id="save-ebook" class="btn btn-light">Enregistrer</button>
+      <button id="export-pdf" class="btn btn-primary">Exporter en PDF ↓</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="editor-column">
+      <div class="intro">
+        <span class="eyebrow">ESPACE DE CRÉATION</span>
+        <h1>Créateur d'ebooks</h1>
+        <p>Rédigez, organisez et exportez votre livre numérique.</p>
+      </div>
+
+      <section class="card">
+        <h2>Informations du livre</h2>
+        <div class="fields two">
+          <label>Titre<input id="title" maxlength="180" placeholder="Le titre de votre ebook"></label>
+          <label>Sous-titre<input id="subtitle" maxlength="220" placeholder="Une promesse ou une précision"></label>
+          <label>Auteur<input id="author" maxlength="120" placeholder="Nom de l'auteur"></label>
+          <label>Marque / maison d'édition<input id="brand" maxlength="120" placeholder="Votre marque"></label>
+          <label>Catégorie<input id="category" maxlength="80" placeholder="Ex. Entrepreneuriat"></label>
+          <label>Langue<select id="language"><option value="fr">Français</option><option value="en">English</option></select></label>
+        </div>
+        <label>Description<textarea id="description" rows="3" placeholder="Présentez votre livre en quelques lignes."></textarea></label>
+        <label>Copyright<input id="copyright" placeholder="© 2026 — Tous droits réservés"></label>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <div><h2>Chapitres</h2><p>Ajoutez et réorganisez le contenu de votre livre.</p></div>
+          <button id="add-chapter" class="btn btn-light" type="button">＋ Ajouter</button>
+        </div>
+        <div id="chapters" class="chapters"></div>
+      </section>
+
+      <section class="card">
+        <h2>Page de fin</h2>
+        <label>Remerciements / conclusion<textarea id="thanks" rows="4" placeholder="Un mot pour vos lecteurs…"></textarea></label>
+      </section>
+
+      <section class="card">
+        <h2>Présentation du PDF</h2>
+        <div class="fields two">
+          <label>Couleur de couverture<input id="cover-color" type="color" value="#172b4d"></label>
+          <label>Couleur du texte<input id="cover-text" type="color" value="#ffffff"></label>
+        </div>
+        <div class="checks">
+          <label><input id="show-toc" type="checkbox" checked> Inclure la table des matières</label>
+          <label><input id="show-pages" type="checkbox" checked> Numéroter les pages</label>
+          <label><input id="show-thanks" type="checkbox" checked> Inclure la page de fin</label>
+        </div>
+        <p class="hint">L'export crée un véritable fichier PDF sur votre appareil. La mise en page est générée à partir du contenu enregistré.</p>
+      </section>
+    </section>
+
+    <aside class="preview-column">
+      <div class="preview-title"><span class="eyebrow">APERÇU</span><b>Couverture</b></div>
+      <div id="cover-preview" class="cover-preview">
+        <span class="cover-brand" id="preview-brand">BOUTIQMANAGER</span>
+        <div><h2 id="preview-title">Votre titre ici</h2><p id="preview-subtitle">Votre sous-titre</p></div>
+        <span class="cover-author" id="preview-author">Nom de l'auteur</span>
+      </div>
+      <div class="preview-note">L'aperçu de la couverture se met à jour pendant la rédaction.</div>
+      <a class="back-link" href="app.html">Retour au tableau de bord</a>
+    </aside>
+  </main>
+
+  <template id="chapter-template">
+    <article class="chapter">
+      <div class="chapter-top">
+        <span class="chapter-number"></span>
+        <div class="chapter-actions">
+          <button type="button" data-move="up" title="Monter">↑</button>
+          <button type="button" data-move="down" title="Descendre">↓</button>
+          <button type="button" data-remove title="Supprimer">×</button>
+        </div>
+      </div>
+      <label>Titre du chapitre<input class="chapter-title" maxlength="180" placeholder="Titre du chapitre"></label>
+      <label>Contenu<textarea class="chapter-content" rows="12" placeholder="Rédigez votre chapitre ici. Séparez les paragraphes par une ligne vide."></textarea></label>
+    </article>
+  </template>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="assets/js/ebook-editor.js"></script>
+</body>
+</html>

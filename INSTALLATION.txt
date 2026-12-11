@@ -1,0 +1,27 @@
+BOUTIQMANAGER — LOT CRÉATEUR D'EBOOKS
+
+CONTENU DU LOT (uniquement les nouveaux fichiers)
+- ebook-editor.html
+- assets/css/ebook-editor.css
+- assets/js/ebook-editor.js
+- assets/js/ebook-launcher.js
+
+À FAIRE SUR GITHUB
+1. Ouvrir le dépôt BoutiqManager et sélectionner la branche integration-nouveau-code.
+2. Ajouter les fichiers en conservant exactement les dossiers indiqués.
+3. Ouvrir app.html et ajouter cette ligne juste avant la balise </body> :
+   <script type="module" src="assets/js/ebook-launcher.js"></script>
+4. Ne supprimez et ne remplacez aucun autre fichier.
+5. Commit puis Push origin. Vercel lancera le déploiement.
+
+CE QUE CE LOT AJOUTE
+- Création et modification d'ebooks dans Supabase.
+- Métadonnées, couverture, chapitres multiples et réorganisation.
+- Enregistrement dans ebooks et ebook_chapters.
+- Export d'un vrai PDF téléchargeable avec couverture, table des matières, chapitres et page de fin.
+
+IMPORTANT
+- Ce lot utilise les tables ebooks et ebook_chapters déjà présentes dans le projet Supabase.
+- Le PDF est généré dans le navigateur et téléchargé sur l'appareil. Il n'est pas encore archivé dans la bibliothèque privée Supabase.
+- Les autres modules (Chariow/Shopify, synchronisation, quotas, automations et gestion complète des fichiers) ne sont pas rendus opérationnels par ce lot.
+- N'exécutez aucune migration SQL pour ce lot : il utilise les colonnes existantes.
