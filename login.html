@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827"><title>Connexion — BoutiqManager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="auth-body">
+  <a class="auth-back" href="index.html">← Retour à l'accueil</a>
+  <main class="auth-layout">
+    <section class="auth-aside"><a class="brand brand-white" href="index.html"><span class="brand-mark">B</span><span>Boutiq<span class="brand-light">Manager</span></span></a><div><div class="eyebrow light"><span class="pulse-dot"></span> VOTRE ESPACE DE PILOTAGE</div><h1>Votre commerce,<br><span>en mouvement.</span></h1><p>Retrouvez vos produits, vos clients et vos ventes dans un espace conçu pour vous faire gagner du temps.</p></div><small class="aside-foot">Simple. Clair. Efficace.</small></section>
+    <section class="auth-panel"><div class="auth-card">
+      <div class="auth-tabs"><button class="auth-tab active" data-auth-mode="login">Connexion</button><button class="auth-tab" data-auth-mode="signup">Créer un compte</button></div>
+      <h2 id="auth-title">Heureux de vous revoir.</h2><p class="muted-text" id="auth-subtitle">Connectez-vous pour accéder à votre espace.</p>
+      <form id="auth-form">
+        <label id="name-wrap" class="field hidden">Nom complet<input id="full-name" type="text" autocomplete="name" placeholder="Votre nom"></label>
+        <label class="field">Adresse e-mail<input id="email" type="email" autocomplete="email" placeholder="vous@exemple.com" required></label>
+        <label class="field">Mot de passe<input id="password" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères" minlength="8" required></label>
+        <div class="auth-meta" id="login-meta"><label class="remember"><input type="checkbox" id="remember" checked> Rester connecté</label><button type="button" class="link-button" id="forgot">Mot de passe oublié ?</button></div>
+        <button class="btn btn-primary btn-full" id="submit-auth" type="submit">Se connecter <span>→</span></button>
+        <p class="form-message" id="auth-message" role="status"></p>
+      </form>
+      <p class="auth-legal">En continuant, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.</p>
+    </div></section>
+  </main>
+  <script type="module" src="assets/js/auth.js"></script>
+</body>
+</html>
